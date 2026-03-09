@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-стек для крипто-маркетинга | Тим Зинин</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --coral:      #E8604C;
+      --coral-light:#FFF0ED;
+      --coral-mid:  #F28B79;
+      --gold:       #F5A623;
+      --gold-light: #FFF8EC;
+      --teal:       #1ABC9C;
+      --teal-light: #E8FBF7;
+      --teal-dark:  #16A085;
+      --purple:     #7C5CBF;
+      --purple-light:#EDE8FF;
+      --blue:       #3B82F6;
+      --blue-light: #EBF2FF;
+      --bg:         #FFF9F5;
+      --surface:    #FFFFFF;
+      --text:       #2D2926;
+      --text-muted: #7A6F6A;
+      --border:     #F0E8E3;
+      --shadow-sm:  0 2px 8px rgba(0,0,0,0.07);
+      --shadow-md:  0 4px 20px rgba(0,0,0,0.10);
+      --shadow-lg:  0 8px 40px rgba(0,0,0,0.12);
+      --radius-sm:  8px;
+      --radius-md:  16px;
+      --radius-lg:  24px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes slideRight {
+      from { transform: translateX(-16px); opacity: 0; }
+      to   { transform: translateX(0);     opacity: 1; }
+    }
+    .anim-fade-up  { animation: fadeInUp  0.55s ease both; }
+    .anim-fade     { animation: fadeIn    0.55s ease both; }
+    .anim-slide    { animation: slideRight 0.45s ease both; }
+    .d1 { animation-delay: 0.10s; }
+    .d2 { animation-delay: 0.20s; }
+    .d3 { animation-delay: 0.30s; }
+    .d4 { animation-delay: 0.40s; }
+    .d5 { animation-delay: 0.50s; }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+    section { padding: 56px 0; }
+
+    /* ===== HERO ===== */
+    .hero {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      color: #fff;
+      padding: 64px 0 56px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 350px; height: 350px;
+      background: radial-gradient(circle, rgba(232,96,76,0.15) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -100px; left: -60px;
+      width: 280px; height: 280px;
+      background: radial-gradient(circle, rgba(26,188,156,0.12) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .hero-inner { position: relative; z-index: 1; }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      margin-bottom: 20px;
+      backdrop-filter: blur(4px);
+    }
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 14px;
+      letter-spacing: -0.02em;
+    }
+    .hero h1 span { color: var(--coral); }
+    .hero p {
+      font-size: clamp(15px, 2.5vw, 18px);
+      opacity: 0.85;
+      font-weight: 400;
+      max-width: 620px;
+    }
+
+    /* ===== MODE SWITCHER ===== */
+    .mode-switcher {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+    }
+    .mode-tabs {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .mode-tab {
+      padding: 10px 24px;
+      border-radius: 100px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      transition: all 0.25s;
+      user-select: none;
+    }
+    .mode-tab:hover { border-color: var(--coral-mid); color: var(--text); }
+    .mode-tab.active {
+      background: var(--coral);
+      color: #fff;
+      border-color: var(--coral);
+      box-shadow: 0 4px 14px rgba(232,96,76,0.3);
+    }
+
+    .mode-content { display: none; }
+    .mode-content.active { display: block; }
+
+    /* ===== SECTION TITLES ===== */
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .section-title h2 {
+      font-size: clamp(20px, 3.5vw, 26px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .section-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .icon-coral  { background: var(--coral-light);  }
+    .icon-gold   { background: var(--gold-light);   }
+    .icon-teal   { background: var(--teal-light);   }
+    .icon-purple { background: var(--purple-light);  }
+    .icon-blue   { background: var(--blue-light);    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      font-size: 15px;
+      margin-bottom: 32px;
+      margin-left: 56px;
+    }
+
+    /* ===== STEP CARDS ===== */
+    .steps-list { display: flex; flex-direction: column; gap: 20px; }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px 28px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 0 20px;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .step-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .step-number {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--coral), var(--coral-mid));
+      color: #fff; font-weight: 800; font-size: 20px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(232,96,76,0.35);
+    }
+    .step-body h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+    .step-body p { color: var(--text-muted); font-size: 14.5px; margin-bottom: 10px; }
+    .step-body p:last-child { margin-bottom: 0; }
+
+    /* ===== OS TABS ===== */
+    .os-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    .os-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+    .os-box strong {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 6px;
+    }
+    .os-box ul { list-style: none; padding: 0; }
+    .os-box ul li {
+      font-size: 13px; color: var(--text-muted); padding: 2px 0;
+      display: flex; align-items: flex-start; gap: 6px;
+    }
+    .os-box ul li::before { content: '\2192'; color: var(--coral); font-weight: 700; flex-shrink: 0; }
+
+    /* ===== TERMINAL ===== */
+    .terminal {
+      background: #1E1E2E;
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      margin-top: 12px;
+      font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 13.5px;
+      overflow-x: auto;
+    }
+    .terminal-bar { display: flex; gap: 6px; margin-bottom: 12px; }
+    .t-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .t-red    { background: #FF5F57; }
+    .t-yellow { background: #FFBD2E; }
+    .t-green  { background: #28CA41; }
+    .terminal code { display: block; color: #A6E3A1; white-space: pre; }
+    .terminal code .prompt  { color: #89B4FA; }
+    .terminal code .comment { color: #6C7086; }
+    .terminal code .success { color: #A6E3A1; }
+    .terminal code .command { color: #CDD6F4; }
+
+    /* ===== NOTE BOX ===== */
+    .note {
+      display: flex; gap: 10px;
+      background: var(--gold-light);
+      border-left: 4px solid var(--gold);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 12px 16px;
+      margin-top: 12px;
+      font-size: 13.5px; color: var(--text);
+    }
+    .note .note-icon { flex-shrink: 0; font-size: 16px; margin-top: 1px; }
+    .warning {
+      background: #FFF3E0;
+      border-left-color: #FF9800;
+      border: 1px solid #FFD082;
+      border-left: 4px solid #FF9800;
+      border-radius: var(--radius-sm);
+      margin-top: 14px;
+    }
+    .warning strong {
+      display: block; color: #E65100; margin-bottom: 4px;
+      font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+
+    /* ===== CONNECT SECTION ===== */
+    .connect-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .connect-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .connect-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .connect-card .big-icon { font-size: 36px; display: block; margin-bottom: 10px; }
+    .connect-card h4 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .connect-card p { font-size: 13.5px; color: var(--text-muted); line-height: 1.5; }
+    .tag {
+      display: inline-block;
+      background: var(--coral-light);
+      color: var(--coral);
+      border-radius: 100px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+    .tag-teal { background: var(--teal-light); color: var(--teal-dark); }
+
+    /* ===== TOOL CARDS ===== */
+    .tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .tool-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s, transform 0.2s;
+      position: relative;
+    }
+    .tool-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .tool-card.wide { grid-column: span 2; }
+    .tool-card.recommended {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 1px var(--teal), var(--shadow-sm);
+    }
+    .tool-card .tool-badge {
+      position: absolute;
+      top: -8px; right: 16px;
+      background: var(--teal);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 100px;
+      letter-spacing: 0.03em;
+    }
+    .tool-card h4 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .tool-card .tool-desc { font-size: 13.5px; color: var(--text-muted); line-height: 1.5; margin-bottom: 10px; }
+    .tool-card .tool-price {
+      display: inline-block;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 3px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .tool-card .tool-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .tool-card .tool-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 100px;
+    }
+    .tool-tag-smm { background: var(--coral-light); color: var(--coral); }
+    .tool-tag-leads { background: var(--blue-light); color: var(--blue); }
+    .tool-tag-influ { background: var(--purple-light); color: var(--purple); }
+    .tool-tag-trade { background: var(--gold-light); color: #B8860B; }
+    .tool-tag-auto { background: var(--teal-light); color: var(--teal-dark); }
+
+    /* ===== PIPELINE FLOW ===== */
+    .pipeline {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-top: 16px;
+    }
+    .pipeline-step { display: flex; align-items: center; flex-shrink: 0; }
+    .pipeline-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      text-align: center;
+      min-width: 130px;
+      box-shadow: var(--shadow-sm);
+    }
+    .pipeline-box .p-icon { font-size: 26px; display: block; margin-bottom: 6px; }
+    .pipeline-box p { font-size: 12px; font-weight: 600; color: var(--text); line-height: 1.3; }
+    .pipeline-box small { font-size: 10.5px; color: var(--text-muted); display: block; margin-top: 3px; }
+    .pipeline-arrow { font-size: 20px; color: var(--coral); padding: 0 6px; flex-shrink: 0; }
+
+    /* ===== PRICING TABLE ===== */
+    .pricing-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      margin-top: 16px;
+    }
+    .pricing-table th {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 14px 16px;
+      text-align: left;
+    }
+    .pricing-table td {
+      padding: 12px 16px;
+      font-size: 13.5px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .pricing-table tr:last-child td { border-bottom: none; }
+    .pricing-table tr:hover td { background: var(--bg); }
+    .pricing-table .total td {
+      background: var(--teal-light);
+      font-weight: 700;
+      color: var(--teal-dark);
+    }
+
+    /* ===== TIMELINE ===== */
+    .timeline { display: flex; flex-direction: column; gap: 0; margin-top: 16px; }
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      gap: 0 16px;
+      position: relative;
+    }
+    .timeline-item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 26px; top: 52px; bottom: -8px;
+      width: 2px;
+      background: var(--border);
+    }
+    .timeline-item + .timeline-item { margin-top: 12px; padding-top: 12px; }
+    .timeline-dot {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; font-weight: 800;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .tl-1 { background: #FDE8E4; color: var(--coral); }
+    .tl-2 { background: #FFF3D6; color: var(--gold);  }
+    .tl-3 { background: var(--teal-light); color: var(--teal-dark); }
+    .tl-4 { background: var(--purple-light); color: var(--purple); }
+    .timeline-body { padding-top: 10px; padding-bottom: 8px; }
+    .timeline-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--text-muted); margin-bottom: 2px;
+    }
+    .timeline-body h4 { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .timeline-body p { font-size: 13.5px; color: var(--text-muted); margin-bottom: 4px; }
+
+    /* ===== AGENDA ===== */
+    .agenda-bg {
+      background: linear-gradient(135deg, #FFF9F5 0%, #FFF3E8 100%);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      border: 1px solid var(--border);
+    }
+    .agenda-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+    .agenda-list li {
+      display: flex; align-items: flex-start; gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s;
+    }
+    .agenda-list li:hover { box-shadow: var(--shadow-md); }
+    .agenda-num {
+      width: 32px; height: 32px;
+      border-radius: 10px;
+      background: var(--coral);
+      color: #fff; font-weight: 800; font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .agenda-text { padding-top: 5px; }
+    .agenda-text strong { font-size: 15px; font-weight: 700; color: var(--text); display: block; margin-bottom: 2px; }
+    .agenda-text span { font-size: 13px; color: var(--text-muted); }
+
+    /* ===== INSIGHT BOX ===== */
+    .insight-box {
+      display: flex; gap: 14px;
+      background: linear-gradient(135deg, var(--teal-light), #E8F8F5);
+      border: 1px solid #A8E6D8;
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+      margin-top: 20px;
+      align-items: flex-start;
+    }
+    .insight-box .insight-icon { font-size: 28px; flex-shrink: 0; }
+    .insight-box p { font-size: 14.5px; font-weight: 500; color: var(--teal-dark); line-height: 1.55; }
+    .insight-box strong { font-weight: 700; }
+
+    /* ===== LEGAL BOX ===== */
+    .legal-box {
+      background: #FFF3E0;
+      border: 1px solid #FFD082;
+      border-left: 4px solid #FF9800;
+      border-radius: var(--radius-sm);
+      padding: 20px 24px;
+      margin-top: 16px;
+    }
+    .legal-box h4 { font-size: 14px; font-weight: 700; color: #E65100; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .legal-box ul { list-style: none; padding: 0; }
+    .legal-box ul li { font-size: 13.5px; color: var(--text); padding: 3px 0; display: flex; align-items: flex-start; gap: 8px; }
+
+    /* ===== DIVIDER ===== */
+    .divider { height: 1px; background: linear-gradient(to right, transparent, var(--border), transparent); margin: 0; }
+
+    /* ===== CHECKLIST BADGE ===== */
+    .checklist-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+    .badge-count {
+      background: var(--coral); color: #fff;
+      font-size: 12px; font-weight: 700;
+      border-radius: 100px; padding: 4px 12px;
+    }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      background: var(--text);
+      color: rgba(255,255,255,0.85);
+      padding: 44px 0;
+      text-align: center;
+    }
+    .footer .footer-logo { font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 4px; letter-spacing: -0.02em; }
+    .footer .footer-tagline { font-size: 13.5px; color: rgba(255,255,255,0.5); margin-bottom: 20px; }
+    .footer-links { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; }
+    .footer-links a {
+      display: flex; align-items: center; gap: 7px;
+      color: rgba(255,255,255,0.75); text-decoration: none;
+      font-size: 14px; font-weight: 500;
+      padding: 8px 16px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 100px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .footer-links a:hover { background: rgba(255,255,255,0.15); color: #fff; }
+    .footer-divider { width: 40px; height: 2px; background: rgba(255,255,255,0.15); margin: 24px auto 0; border-radius: 2px; }
+    .footer-copy { font-size: 12px; color: rgba(255,255,255,0.35); margin-top: 16px; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 640px) {
+      section { padding: 40px 0; }
+      .os-row, .connect-grid, .tools-grid { grid-template-columns: 1fr; }
+      .tool-card.wide { grid-column: span 1; }
+      .pipeline { flex-direction: column; align-items: center; }
+      .pipeline-arrow { transform: rotate(90deg); padding: 4px 0; }
+      .step-card { grid-template-columns: 1fr; gap: 12px 0; }
+      .step-number { width: 40px; height: 40px; font-size: 17px; border-radius: 12px; }
+      .section-subtitle { margin-left: 0; }
+      .agenda-bg { padding: 24px; }
+      .pricing-table { font-size: 12px; }
+      .pricing-table th, .pricing-table td { padding: 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HERO ===== -->
+  <header class="hero">
+    <div class="container hero-inner">
+      <div class="hero-badge anim-fade">9 марта 2026</div>
+      <h1 class="anim-fade-up d1">AI-стек для<br><span>крипто-маркетинга</span></h1>
+      <p class="anim-fade-up d2">Персональный research для Стаса. Инструменты, автоматизации и готовые решения для SMM, лидогенерации, поиска инфлюенсеров и создания торговых сигналов.</p>
+      <div style="display:inline-flex;align-items:center;gap:12px;margin-top:28px;background:rgba(255,255,255,0.12);border-radius:100px;padding:10px 18px 10px 10px;font-size:14px;font-weight:500;border:1px solid rgba(255,255,255,0.2);" class="anim-fade-up d3">
+        <span style="font-size:26px;">&#x1F9E0;</span> Tim Zinin &middot; AI Consultant
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== MODE SWITCHER ===== -->
+  <nav class="mode-switcher">
+    <div class="container">
+      <div class="mode-tabs">
+        <div class="mode-tab active" onclick="switchMode('before')">&#x1F4CB; До встречи</div>
+        <div class="mode-tab" onclick="switchMode('meeting')">&#x1F91D; На встрече</div>
+        <div class="mode-tab" onclick="switchMode('tools')">&#x1F6E0; Инструменты</div>
+        <div class="mode-tab" onclick="switchMode('stack')">&#x1F4CA; Стек и бюджет</div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============================================================ -->
+  <!-- ===== MODE 1: ДО ВСТРЕЧИ ===== -->
+  <!-- ============================================================ -->
+  <div id="mode-before" class="mode-content active">
+
+    <!-- SECTION: CLAUDE CLI SETUP -->
+    <section>
+      <div class="container">
+        <div class="checklist-header anim-fade-up">
+          <div class="section-title">
+            <div class="section-icon icon-coral">&#x2705;</div>
+            <h2>Что нужно сделать ДО встречи</h2>
+          </div>
+          <span class="badge-count">4 шага</span>
+        </div>
+        <p class="section-subtitle anim-fade-up d1">Займёт 10-15 минут. Сделай это заранее, чтобы на встрече сразу перейти к делу.</p>
+
+        <div class="steps-list">
+
+          <!-- Step 1 -->
+          <div class="step-card anim-fade-up d1">
+            <div class="step-number">1</div>
+            <div class="step-body">
+              <h3>&#x1F4BB; Открой терминал</h3>
+              <p>Терминал - это текстовый интерфейс компьютера. Здесь будет работать Claude Code - мощный AI-ассистент.</p>
+              <div class="os-row">
+                <div class="os-box">
+                  <strong><span>&#x1F34E;</span> Mac</strong>
+                  <ul>
+                    <li>Cmd+Space, набери "Terminal", Enter</li>
+                    <li>Или: Finder &rarr; Программы &rarr; Утилиты &rarr; Terminal</li>
+                  </ul>
+                </div>
+                <div class="os-box">
+                  <strong><span>&#x1FA9F;</span> Windows</strong>
+                  <ul>
+                    <li>Win+R, набери "cmd", Enter</li>
+                    <li>Или: Поиск &rarr; "PowerShell" &rarr; Enter</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="terminal" style="margin-top:14px">
+                <div class="terminal-bar"><span class="t-dot t-red"></span><span class="t-dot t-yellow"></span><span class="t-dot t-green"></span></div>
+                <code><span class="comment"># Примерно так выглядит терминал:</span>
+<span class="prompt">user@MacBook ~ %</span> <span class="command">_</span></code>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-card anim-fade-up d2">
+            <div class="step-number">2</div>
+            <div class="step-body">
+              <h3>&#x1F4E6; Установи Claude Code</h3>
+              <p>Скопируй команду и вставь в терминал (Ctrl+V или Cmd+V), затем нажми Enter:</p>
+              <div class="terminal">
+                <div class="terminal-bar"><span class="t-dot t-red"></span><span class="t-dot t-yellow"></span><span class="t-dot t-green"></span></div>
+                <code><span class="prompt">~ %</span> <span class="command">npm install -g @anthropic-ai/claude-code</span>
+
+<span class="comment"># После установки проверь версию:</span>
+<span class="prompt">~ %</span> <span class="command">claude --version</span>
+<span class="success">claude 1.x.x</span></code>
+              </div>
+              <div class="note" style="margin-top:14px">
+                <span class="note-icon">&#x1F4A1;</span>
+                <div>
+                  <strong style="display:block;margin-bottom:3px;font-size:13px;">Если npm не установлен</strong>
+                  Скачай Node.js с <strong>nodejs.org</strong> &mdash; нажми кнопку <strong>LTS</strong> (рекомендуемая версия). После установки Node.js команда npm станет доступна.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-card anim-fade-up d3">
+            <div class="step-number">3</div>
+            <div class="step-body">
+              <h3>&#x1F511; Подключи аккаунт Anthropic</h3>
+              <p>Запусти Claude, он откроет браузер для авторизации:</p>
+              <div class="terminal">
+                <div class="terminal-bar"><span class="t-dot t-red"></span><span class="t-dot t-yellow"></span><span class="t-dot t-green"></span></div>
+                <code><span class="prompt">~ %</span> <span class="command">claude</span>
+
+<span class="comment"># Браузер откроется автоматически.
+# Войди в свой аккаунт Anthropic.
+# Вернись в терминал:</span>
+<span class="success">&#x2713; Authenticated successfully. Welcome!</span></code>
+              </div>
+              <div class="note" style="margin-top:14px">
+                <span class="note-icon">&#x1F512;</span>
+                <div>
+                  Оптимальная подписка &mdash; <strong>Claude Pro ($20/мес)</strong> или <strong>Claude Max ($100/мес)</strong>. Pro дает доступ к Claude Code с ограниченным лимитом, Max &mdash; с большим лимитом для автоматизации. Claude Code &mdash; <em>отдельный инструмент</em> от claude.ai, но использует тот же аккаунт.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step-card anim-fade-up d4">
+            <div class="step-number">4</div>
+            <div class="step-body">
+              <h3>&#x26A1; Попробуй первый запрос</h3>
+              <p>Убедись, что всё работает &mdash; задай Claude простой вопрос:</p>
+              <div class="terminal">
+                <div class="terminal-bar"><span class="t-dot t-red"></span><span class="t-dot t-yellow"></span><span class="t-dot t-green"></span></div>
+                <code><span class="prompt">~ %</span> <span class="command">claude</span>
+
+<span class="comment"># В чате Claude напиши:</span>
+<span class="command">Привет! Расскажи коротко, что такое MCP серверы</span>
+
+<span class="success"># Если получил ответ - всё настроено!</span></code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- SECTION: Claude Code vs Claude.ai -->
+    <section>
+      <div class="container">
+        <div class="section-title anim-fade-up">
+          <div class="section-icon icon-teal">&#x1F517;</div>
+          <h2>Claude Code vs Claude в браузере</h2>
+        </div>
+        <p class="section-subtitle anim-fade-up d1">Два инструмента, один AI, разные возможности</p>
+
+        <div class="connect-grid anim-fade-up d2">
+          <div class="connect-card">
+            <span class="big-icon">&#x1F4AC;</span>
+            <h4>Claude.ai / ChatGPT / Gemini</h4>
+            <p>Чат для диалога, вопросов, брейншторма. Работает в окне браузера. Удобно, но ограничено &mdash; не может запускать команды, работать с файлами, подключаться к API.</p>
+            <span class="tag">Браузер &middot; Чат</span>
+          </div>
+          <div class="connect-card">
+            <span class="big-icon">&#x2699;&#xFE0F;</span>
+            <h4>Claude Code (CLI)</h4>
+            <p>Мощный агент с доступом к файлам, терминалу, GitHub, API. Создаёт скрипты, запускает код, подключается к внешним сервисам через MCP. Это следующий уровень.</p>
+            <span class="tag tag-teal">Терминал &middot; Автоматизация</span>
+          </div>
+        </div>
+
+        <div class="insight-box">
+          <span class="insight-icon">&#x1F680;</span>
+          <p><strong>Почему это важно для крипто-маркетинга?</strong> Claude Code может подключаться к LunarCrush, CoinGecko, Telegram и другим сервисам через MCP-протокол. Это значит: запрос в чат &rarr; Claude сам достает данные &rarr; формирует отчёт &rarr; отправляет клиенту. Без кода.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- SECTION: What is MCP -->
+    <section>
+      <div class="container">
+        <div class="section-title anim-fade-up">
+          <div class="section-icon icon-purple">&#x1F50C;</div>
+          <h2>Что такое MCP (Model Context Protocol)</h2>
+        </div>
+        <p class="section-subtitle anim-fade-up d1">Плагины для AI, которые работают через терминал</p>
+
+        <div class="step-card anim-fade-up d2" style="margin-bottom:20px;">
+          <div class="step-number" style="background:linear-gradient(135deg, var(--purple), #9B7CD5);">?</div>
+          <div class="step-body">
+            <h3>MCP простыми словами</h3>
+            <p>MCP &mdash; это стандартный протокол, который позволяет подключить Claude к любому внешнему сервису. Аналогия: <strong>USB-порт для AI</strong>. Подключил LunarCrush &rarr; Claude видит крипто-данные в реальном времени. Подключил Google Sheets &rarr; Claude читает и пишет в таблицы.</p>
+            <p>Не нужно писать код. Достаточно один раз настроить конфиг &mdash; и всё работает голосовыми/текстовыми запросами.</p>
+          </div>
+        </div>
+
+        <div class="section-title anim-fade-up" style="margin-top:32px">
+          <h2 style="font-size:18px;">MCP-серверы для крипто-маркетинга</h2>
+        </div>
+
+        <div class="tools-grid" style="margin-top:16px">
+          <div class="tool-card recommended">
+            <span class="tool-badge">&#x2B50; Рекомендуется</span>
+            <h4>&#x1F31F; LunarCrush MCP</h4>
+            <p class="tool-desc">Реальные крипто-данные прямо в Claude: Galaxy Score, KOL-рейтинги, социальный сентимент, нарративы. Официальный MCP-сервер от LunarCrush.</p>
+            <span class="tool-price">Входит в Builder $240/мес</span>
+          </div>
+          <div class="tool-card">
+            <h4>&#x1F4CA; Google Sheets MCP</h4>
+            <p class="tool-desc">Читает и пишет в таблицы. Идеально для отчётов, сравнительных таблиц инфлюенсеров, трекинга кампаний.</p>
+            <span class="tool-price">Бесплатно</span>
+          </div>
+          <div class="tool-card">
+            <h4>&#x2708;&#xFE0F; Telegram MCP</h4>
+            <p class="tool-desc">Отправка сообщений, чтение чатов, уведомления. Claude может постить в каналы и отвечать в поддержку.</p>
+            <span class="tool-price">Бесплатно</span>
+          </div>
+          <div class="tool-card">
+            <h4>&#x1F310; Bright Data MCP</h4>
+            <p class="tool-desc">Веб-скрейпинг без блокировок. Парсинг Twitter, CoinGecko, LinkedIn для сбора данных о проектах и инфлюенсерах.</p>
+            <span class="tool-price">от $25/мес</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- ===== MODE 2: НА ВСТРЕЧЕ ===== -->
+  <!-- ============================================================ -->
+  <div id="mode-meeting" class="mode-content">
+
+    <section>
+      <div class="container">
+        <div class="section-title anim-fade-up">
+          <div class="section-icon icon-coral">&#x1F3AF;</div>
+          <h2>План встречи</h2>
+        </div>
+        <p class="section-subtitle anim-fade-up d1">Структура на ~60 минут. Фокус на практике.</p>
+
+        <div class="agenda-bg anim-fade-up d2">
+          <ul class="agenda-list">
+            <li>
+              <div class="agenda-num">1</div>
+              <div class="agenda-text">
+                <strong>Твой текущий стек (5 мин)</strong>
+                <span>ChatGPT, Gemini, Modash &mdash; что используешь и как. Определяем baseline.</span>
+              </div>
+            </li>
+            <li>
+              <div class="agenda-num">2</div>
+              <div class="agenda-text">
+                <strong>Демо: Claude Code в действии (10 мин)</strong>
+                <span>Показываю, как Claude генерирует контент, достаёт данные из LunarCrush, формирует отчёт. Живой пример.</span>
+              </div>
+            </li>
+            <li>
+              <div class="agenda-num">3</div>
+              <div class="agenda-text">
+                <strong>Задача 1: Автоматизация SMM (10 мин)</strong>
+                <span>Пайплайн: мониторинг нарративов &rarr; генерация контента &rarr; публикация. Инструменты и стоимость.</span>
+              </div>
+            </li>
+            <li>
+              <div class="agenda-num">4</div>
+              <div class="agenda-text">
+                <strong>Задача 2: Лидогенерация (10 мин)</strong>
+                <span>CoinGecko API + Clay + Instantly.ai. Как находить новые крипто-проекты и выходить на их основателей.</span>
+              </div>
+            </li>
+            <li>
+              <div class="agenda-num">5</div>
+              <div class="agenda-text">
+                <strong>Задача 3: Поиск инфлюенсеров (10 мин)</strong>
+                <span>LunarCrush + Modash: поиск по GEO, автоматические таблицы сравнения, криптo-специфичные метрики.</span>
+              </div>
+            </li>
+            <li>
+              <div class="agenda-num">6</div>
+              <div class="agenda-text">
+                <strong>Задача 4: Трейдинг-бот (5 мин)</strong>
+                <span>TradingView + 3Commas + Telegram-канал. Архитектура, юридические аспекты, модель монетизации.</span>
+              </div>
+            </li>
+            <li>
+              <div class="agenda-num">7</div>
+              <div class="agenda-text">
+                <strong>Roadmap и следующие шаги (10 мин)</strong>
+                <span>Приоритеты внедрения, бюджет, таймлайн. Что делать первым, что можно отложить.</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- SECTION: 4 TASKS BREAKDOWN -->
+    <section>
+      <div class="container">
+        <div class="section-title anim-fade-up">
+          <div class="section-icon icon-coral">1</div>
+          <h2>Автоматизация SMM для крипто-проектов</h2>
+        </div>
+        <p class="section-subtitle anim-fade-up d1">Воронка + доверие через контент</p>
+
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:16px;">Пайплайн контент-производства</h3>
+
+        <div class="pipeline">
+          <div class="pipeline-step">
+            <div class="pipeline-box"><span class="p-icon">&#x1F4E1;</span><p>LunarCrush</p><small>Нарративы и тренды</small></div>
+          </div>
+          <span class="pipeline-arrow">&#x2192;</span>
+          <div class="pipeline-step">
+            <div class="pipeline-box"><span class="p-icon">&#x1F916;</span><p>Claude API</p><small>Генерация контента</small></div>
+          </div>
+          <span class="pipeline-arrow">&#x2192;</span>
+          <div class="pipeline-step">
+            <div class="pipeline-box"><span class="p-icon">&#x1F3A8;</span><p>DALL-E / Midjourney</p><small>Визуал</small></div>
+          </div>
+          <span class="pipeline-arrow">&#x2192;</span>
+          <div class="pipeline-step">
+            <div class="pipeline-box"><span class="p-icon">&#x1F4C5;</span><p>Buffer</p><small>Планирование</small></div>
+          </div>
+          <span class="pipeline-arrow">&#x2192;</span>
+          <div class="pipeline-step">
+            <div class="pipeline-box"><span class="p-icon">&#x1F4F1;</span><p>Соцсети</p><small>Twitter, TG, LinkedIn</small></div>
+          </div>
+        </div>
+
+        <div class="tools-grid" style="margin-top:24px;">
+          <div class="tool-card recommended">
+            <span class="tool-badge">Лучший выбор</span>
+            <h4>Claude API + n8n</h4>
+            <p class="tool-desc">Claude генерирует контент с brand voice клиента. n8n оркестрирует пайплайн: триггер &rarr; генерация &rarr; картинка &rarr; Buffer. Полная кастомизация.</p>
+            <span class="tool-price">~$50-80/мес</span>
+            <div class="tool-tags"><span class="tool-tag tool-tag-smm">SMM</span><span class="tool-tag tool-tag-auto">Автоматизация</span></div>
+          </div>
+          <div class="tool-card">
+            <h4>Jasper AI</h4>
+            <p class="tool-desc">Готовый инструмент для генерации контента. Brand Voice, интеграции, шаблоны. Проще, но менее гибкий.</p>
+            <span class="tool-price">$49-69/мес</span>
+            <div class="tool-tags"><span class="tool-tag tool-tag-smm">SMM</span></div>
+          </div>
+          <div class="tool-card">
+            <h4>Lately.ai</h4>
+            <p class="tool-desc">Берёт длинный контент (AMA, подкаст, вебинар) и нарезает на десятки коротких постов. 1 вебинар = 50 постов.</p>
+            <span class="tool-price">$79-119/мес</span>
+            <div class="tool-tags"><span class="tool-tag tool-tag-smm">SMM</span></div>
+          </div>
+          <div class="tool-card">
+            <h4>Predis.ai</h4>
+            <p class="tool-desc">Единственный, кто генерирует картинку + текст в связке. A/B тест вариантов. Актуально для визуального крипто-контента.</p>
+            <span class="tool-price">$29-139/мес</span>
+            <div class="tool-tags"><span class="tool-tag tool-tag-smm">SMM</span></div>
+          </div>
+        </div>
+
+        <div class="insight-box">
+          <span class="insight-icon">&#x1F4A1;</span>
+          <p><strong>Мой опыт:</strong> Я построил систему Lisa &mdash; AI-блогер, который автоматически публикует на 4 платформы (Telegram, LinkedIn, VK, Threads) по расписанию. Полностью автономно, без участия человека. Такую же систему можно адаптировать под крипто-клиентов.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="container">
+        <div class="section-title anim-fade-up">
+          <div class="section-icon icon-blue">2</div>
+          <h2>Лидогенерация для крипто-проектов</h2>
+        </div>
+        <p class="section-subtitle anim-fade-up d1">Автопоиск новых клиентов + персонализированный outreach</p>
+
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:16px;">Воронка лидогенерации</h3>
+
+        <div class="pipeline">
+          <div class="pipeline-step">
+            <div class="pipeline-box"><span class="p-icon">&#x1F4B0;</span><p>CoinGecko API</p><small>Новые листинги</small></div>
+          </div>
+          <span class="pipeline-arrow">&#x2192;</span>
+          <div class="pipeline-step">
+            <div class="pipeline-box"><span class="p-icon">&#x1F50D;</span><p>Clay</p><small>Обогащение данных</small></div>
+          </div>
+          <span class="pipeline-arrow">&#x2192;</span>
+          <div class="pipeline-step">
+            <div class="pipeline-box"><span class="p-icon">&#x1F916;</span><p>Claude</p><small>Квалификация</small></div>
+          </div>
+          <span class="pipeline-arrow">&#x2192;</span>
+          <div class="pipeline-step">
+            <div class="pipeline-box"><span class="p-icon">&#x1F4E7;</span><p>Instantly.ai</p><small>Рассылка</small></div>
+          </div>
+          <span class="pipeline-arrow">&#x2192;</span>
+          <div class="pipeline-step">
+            <div class="pipeline-box"><span class="p-icon">&#x1F4BC;</span><p>CRM</p><small>Сделка</small></div>
+          </div>
+        </div>
+
+        <div class="tools-grid" style="margin-top:24px;">
+          <div class="tool-card recommended">
+            <span class="tool-badge">Ключевой</span>
+            <h4>CoinGecko API</h4>
+            <p class="tool-desc">Официальный API с эндпоинтом новых листингов. Каждый день новые проекты = горячие лиды. Free tier: 30 запросов/мин.</p>
+            <span class="tool-price">Free / Pro $129/мес</span>
+            <div class="tool-tags"><span class="tool-tag tool-tag-leads">Лидген</span></div>
+          </div>
+          <div class="tool-card recommended">
+            <span class="tool-badge">Ключевой</span>
+            <h4>Clay</h4>
+            <p class="tool-desc">150+ источников данных. Проект &rarr; сайт &rarr; LinkedIn основателя &rarr; email. Waterfall enrichment находит email 60-70% крипто-фаундеров.</p>
+            <span class="tool-price">Starter $149/мес</span>
+            <div class="tool-tags"><span class="tool-tag tool-tag-leads">Лидген</span><span class="tool-tag tool-tag-auto">Обогащение</span></div>
+          </div>
+          <div class="tool-card">
+            <h4>Apollo.io</h4>
+            <p class="tool-desc">275M+ контактов в B2B-базе. Поиск по "Founder + Blockchain". Встроенный outreach. Альтернатива Clay + Instantly в одном.</p>
+            <span class="tool-price">Free / Starter $49/мес</span>
+            <div class="tool-tags"><span class="tool-tag tool-tag-leads">Лидген</span></div>
+          </div>
+          <div class="tool-card recommended">
+            <span class="tool-badge">Ключевой</span>
+            <h4>Instantly.ai</h4>
+            <p class="tool-desc">Холодные email-рассылки: warmup ящиков, неограниченные аккаунты, AI-персонализация icebreaker. 5,000-500,000 писем/мес.</p>
+            <span class="tool-price">Growth $37/мес</span>
+            <div class="tool-tags"><span class="tool-tag tool-tag-leads">Outreach</span></div>
+          </div>
+        </div>
+
+        <div class="insight-box">
+          <span class="insight-icon">&#x1F4A1;</span>
+          <p><strong>Готовое решение:</strong> На n8n есть готовый workflow &mdash; Apollo + AI + Instantly.ai, который автоматизирует весь pipeline. CoinGecko новые листинги &rarr; Clay обогащение &rarr; Claude пишет персонализированное письмо &rarr; Instantly отправляет.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="container">
+        <div class="section-title anim-fade-up">
+          <div class="section-icon icon-purple">3</div>
+          <h2>Поиск инфлюенсеров по GEO</h2>
+        </div>
+        <p class="section-subtitle anim-fade-up d1">Modash + крипто-нативные инструменты</p>
+
+        <div class="tools-grid">
+          <div class="tool-card">
+            <h4>&#x1F50E; Modash (уже есть)</h4>
+            <p class="tool-desc">350M+ профилей Instagram, TikTok, YouTube. Сильные стороны: демографика, GEO аудитории, fake followers detection. Слабости: нет Twitter/X, нет Telegram, нет крипто-метрик.</p>
+            <span class="tool-price">У тебя уже есть</span>
+            <div class="tool-tags"><span class="tool-tag tool-tag-influ">Инфлюенсеры</span></div>
+          </div>
+          <div class="tool-card recommended">
+            <span class="tool-badge">Дополнение к Modash</span>
+            <h4>&#x1F31F; LunarCrush</h4>
+            <p class="tool-desc">Крипто-нативный KOL рейтинг. Galaxy Score, влияние на конкретные монеты, нарративы. API + MCP для автоматических таблиц через Claude.</p>
+            <span class="tool-price">Builder $240/мес</span>
+            <div class="tool-tags"><span class="tool-tag tool-tag-influ">Инфлюенсеры</span><span class="tool-tag tool-tag-auto">MCP</span></div>
+          </div>
+          <div class="tool-card">
+            <h4>&#x1F50D; HypeAuditor</h4>
+            <p class="tool-desc">207M+ профилей + Twitch + X (Twitter) + Telegram-каналы. Лучший fraud detection в индустрии. Покрывает каналы, которых нет в Modash.</p>
+            <span class="tool-price">$299-399/мес</span>
+            <div class="tool-tags"><span class="tool-tag tool-tag-influ">Инфлюенсеры</span></div>
+          </div>
+          <div class="tool-card">
+            <h4>&#x1F4E2; Kaito AI</h4>
+            <p class="tool-desc">Индексирует весь Web3-контент: Twitter, governance forums, Discord, podcasts. Mindshare метрика. Kaito Studio для работы с проверенными криэйторами.</p>
+            <span class="tool-price">Enterprise (тысячи $/год)</span>
+            <div class="tool-tags"><span class="tool-tag tool-tag-influ">Инфлюенсеры</span></div>
+          </div>
+        </div>
+
+        <h3 style="font-size:16px;font-weight:700;margin:24px 0 16px;">Автоматизация поиска через Claude</h3>
+
+        <div class="pipeline">
+          <div class="pipeline-step">
+            <div class="pipeline-box"><span class="p-icon">&#x1F30D;</span><p>Запрос GEO</p><small>"KOL в Турции"</small></div>
+          </div>
+          <span class="pipeline-arrow">&#x2192;</span>
+          <div class="pipeline-step">
+            <div class="pipeline-box"><span class="p-icon">&#x1F31F;</span><p>LunarCrush</p><small>Top KOL по нише</small></div>
+          </div>
+          <span class="pipeline-arrow">&#x2192;</span>
+          <div class="pipeline-step">
+            <div class="pipeline-box"><span class="p-icon">&#x1F916;</span><p>Claude</p><small>Фильтрация</small></div>
+          </div>
+          <span class="pipeline-arrow">&#x2192;</span>
+          <div class="pipeline-step">
+            <div class="pipeline-box"><span class="p-icon">&#x1F4CA;</span><p>Google Sheets</p><small>Таблица сравнения</small></div>
+          </div>
+          <span class="pipeline-arrow">&#x2192;</span>
+          <div class="pipeline-step">
+            <div class="pipeline-box"><span class="p-icon">&#x2708;&#xFE0F;</span><p>Telegram</p><small>Отчёт клиенту</small></div>
+          </div>
+        </div>
+
+        <div class="insight-box">
+          <span class="insight-icon">&#x1F4A1;</span>
+          <p><strong>Связка Modash + LunarCrush:</strong> Modash покрывает Instagram/TikTok/YouTube с демографией. LunarCrush покрывает Twitter/X с крипто-метриками. Вместе &mdash; полная картина инфлюенсера для крипто-кампании.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="container">
+        <div class="section-title anim-fade-up">
+          <div class="section-icon icon-gold">4</div>
+          <h2>Трейдинг AI-бот + соцсети</h2>
+        </div>
+        <p class="section-subtitle anim-fade-up d1">AI-персона с торговыми сигналами</p>
+
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:16px;">Архитектура сигнального канала</h3>
+
+        <div class="pipeline">
+          <div class="pipeline-step">
+            <div class="pipeline-box"><span class="p-icon">&#x1F4C8;</span><p>TradingView</p><small>Pine Script алерты</small></div>
+          </div>
+          <span class="pipeline-arrow">&#x2192;</span>
+          <div class="pipeline-step">
+            <div class="pipeline-box"><span class="p-icon">&#x1F504;</span><p>Webhook</p><small>n8n обработка</small></div>
+          </div>
+          <span class="pipeline-arrow">&#x2192;</span>
+          <div class="pipeline-step">
+            <div class="pipeline-box"><span class="p-icon">&#x1F916;</span><p>Claude</p><small>Объяснение сигнала</small></div>
+          </div>
+          <span class="pipeline-arrow">&#x2192;</span>
+          <div class="pipeline-step">
+            <div class="pipeline-box"><span class="p-icon">&#x2708;&#xFE0F;</span><p>Telegram Bot</p><small>Публикация</small></div>
+          </div>
+        </div>
+
+        <div class="step-card" style="margin-top:20px;">
+          <div class="step-number" style="background:linear-gradient(135deg, var(--gold), #D4940A);">&#x1F4B0;</div>
+          <div class="step-body">
+            <h3>Модель монетизации</h3>
+            <p><strong>Premium Telegram:</strong> $10-50/мес за подписку на сигналы</p>
+            <p><strong>Affiliate биржи:</strong> Binance, Bybit платят $50-200 за регистрацию</p>
+            <p><strong>Реклама в канале:</strong> крипто-проекты платят за интеграции</p>
+            <p><strong>Whitelist/IDO:</strong> ранний доступ к проектам для подписчиков</p>
+          </div>
+        </div>
+
+        <div class="legal-box">
+          <h4>&#x26A0;&#xFE0F; Юридические аспекты &mdash; критически важно</h4>
+          <ul>
+            <li>&#x2705; Можно: публиковать технические сигналы с дисклеймером "Not financial advice"</li>
+            <li>&#x2705; Можно: показывать исторические результаты с оговоркой "Past performance..."</li>
+            <li>&#x2705; Можно: брать плату за подписку на сигнальный канал</li>
+            <li>&#x274C; Нельзя: рекламировать токены за деньги без раскрытия оплаты (SEC, MiCA)</li>
+            <li>&#x274C; Нельзя: заявлять о гарантированной доходности</li>
+            <li>&#x274C; Нельзя: "pump and dump" &mdash; покупать, рекламировать, продавать</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- ===== MODE 3: ИНСТРУМЕНТЫ ===== -->
+  <!-- ============================================================ -->
+  <div id="mode-tools" class="mode-content">
+
+    <section>
+      <div class="container">
+        <div class="section-title anim-fade-up">
+          <div class="section-icon icon-teal">&#x1F6E0;&#xFE0F;</div>
+          <h2>Полный каталог инструментов</h2>
+        </div>
+        <p class="section-subtitle anim-fade-up d1">Все инструменты, исследованные для твоих задач</p>
+
+        <!-- SMM -->
+        <h3 style="font-size:18px;font-weight:800;margin:32px 0 16px;display:flex;align-items:center;gap:8px;"><span style="color:var(--coral);">&#x25CF;</span> SMM и контент-автоматизация</h3>
+        <div class="tools-grid">
+          <div class="tool-card recommended">
+            <span class="tool-badge">Рекомендуется</span>
+            <h4>Claude API</h4>
+            <p class="tool-desc">Лучшее качество текста среди всех LLM. Гибкость: любой формат, brand voice, A/B варианты. Pay-per-use, без ограничений.</p>
+            <span class="tool-price">~$50/мес при 100 постов/день</span>
+          </div>
+          <div class="tool-card recommended">
+            <span class="tool-badge">Рекомендуется</span>
+            <h4>n8n (self-hosted)</h4>
+            <p class="tool-desc">Визуальный конструктор автоматизаций. 400+ интеграций. AI-агент ноды. Оплата за execution, не за задачу. Self-hosted = бесплатно.</p>
+            <span class="tool-price">Free (self-host) / Cloud &euro;24/мес</span>
+          </div>
+          <div class="tool-card">
+            <h4>Buffer</h4>
+            <p class="tool-desc">Планировщик публикаций + AI-ассистент. Самый дешёвый вариант для multi-channel posting.</p>
+            <span class="tool-price">Free / $6/мес/канал</span>
+          </div>
+          <div class="tool-card">
+            <h4>Jasper AI</h4>
+            <p class="tool-desc">Генерация контента с Brand Voice. Интеграции с Google Docs, HubSpot. Готовые шаблоны для маркетинга.</p>
+            <span class="tool-price">$49-69/мес</span>
+          </div>
+          <div class="tool-card">
+            <h4>Lately.ai</h4>
+            <p class="tool-desc">Нарезает длинный контент на десятки коротких постов. Идеально для AMA, вебинаров, подкастов.</p>
+            <span class="tool-price">$79-119/мес</span>
+          </div>
+          <div class="tool-card">
+            <h4>Predis.ai</h4>
+            <p class="tool-desc">Генерация картинка + текст в связке. A/B тестирование. Агентский тариф на несколько клиентов.</p>
+            <span class="tool-price">$29-139/мес</span>
+          </div>
+        </div>
+
+        <!-- LEAD GEN -->
+        <h3 style="font-size:18px;font-weight:800;margin:40px 0 16px;display:flex;align-items:center;gap:8px;"><span style="color:var(--blue);">&#x25CF;</span> Лидогенерация и outreach</h3>
+        <div class="tools-grid">
+          <div class="tool-card recommended">
+            <span class="tool-badge">Рекомендуется</span>
+            <h4>CoinGecko API</h4>
+            <p class="tool-desc">Новые листинги = горячие лиды. Официальный API, не scraping. Free tier достаточен для начала.</p>
+            <span class="tool-price">Free / Pro $129/мес</span>
+          </div>
+          <div class="tool-card recommended">
+            <span class="tool-badge">Рекомендуется</span>
+            <h4>Clay</h4>
+            <p class="tool-desc">150+ источников данных для обогащения. Waterfall enrichment: последовательно проверяет разные источники для максимального покрытия.</p>
+            <span class="tool-price">Starter $149/мес</span>
+          </div>
+          <div class="tool-card recommended">
+            <span class="tool-badge">Рекомендуется</span>
+            <h4>Instantly.ai</h4>
+            <p class="tool-desc">Cold email с прогревом ящиков. Безлимитные аккаунты. AI-персонализация. 5K-500K писем в месяц.</p>
+            <span class="tool-price">Growth $37/мес</span>
+          </div>
+          <div class="tool-card">
+            <h4>Apollo.io</h4>
+            <p class="tool-desc">275M+ B2B контактов. Поиск по должности + индустрии. Встроенный outreach. Может заменить Clay + Instantly.</p>
+            <span class="tool-price">Free / Starter $49/мес</span>
+          </div>
+          <div class="tool-card">
+            <h4>Lemlist</h4>
+            <p class="tool-desc">Мультиканальный outreach: email + LinkedIn + звонки. Персонализированные картинки. Дороже, но с LinkedIn-интеграцией.</p>
+            <span class="tool-price">$55-79/мес</span>
+          </div>
+          <div class="tool-card">
+            <h4>Crunchbase</h4>
+            <p class="tool-desc">Данные о раундах финансирования. Стартапы, получившие инвестиции = потенциальные клиенты с бюджетом.</p>
+            <span class="tool-price">Через Apollo/Clay</span>
+          </div>
+        </div>
+
+        <!-- INFLUENCERS -->
+        <h3 style="font-size:18px;font-weight:800;margin:40px 0 16px;display:flex;align-items:center;gap:8px;"><span style="color:var(--purple);">&#x25CF;</span> Поиск инфлюенсеров</h3>
+        <div class="tools-grid">
+          <div class="tool-card">
+            <h4>Modash</h4>
+            <p class="tool-desc">350M+ профилей. Instagram, TikTok, YouTube. Демографические фильтры, GEO аудитории, fake detection. Уже используется.</p>
+            <span class="tool-price">Уже есть</span>
+          </div>
+          <div class="tool-card recommended">
+            <span class="tool-badge">Лучшее дополнение</span>
+            <h4>LunarCrush</h4>
+            <p class="tool-desc">Единственная крипто-нативная KOL платформа. Galaxy Score, влияние на монеты, MCP-сервер для Claude. Покрывает Twitter/X.</p>
+            <span class="tool-price">Builder $240/мес</span>
+          </div>
+          <div class="tool-card">
+            <h4>HypeAuditor</h4>
+            <p class="tool-desc">207M+ профилей + Twitch + X + Telegram. Лучший fraud detection. Покрывает каналы, которых нет в Modash.</p>
+            <span class="tool-price">$299-399/мес</span>
+          </div>
+          <div class="tool-card">
+            <h4>Kaito AI</h4>
+            <p class="tool-desc">Web3 intelligence. Mindshare, нарративы, KOL tracking. Kaito Studio для работы с проверенными криэйторами.</p>
+            <span class="tool-price">Enterprise</span>
+          </div>
+        </div>
+
+        <!-- TRADING -->
+        <h3 style="font-size:18px;font-weight:800;margin:40px 0 16px;display:flex;align-items:center;gap:8px;"><span style="color:#B8860B;">&#x25CF;</span> Трейдинг и сигналы</h3>
+        <div class="tools-grid">
+          <div class="tool-card">
+            <h4>TradingView</h4>
+            <p class="tool-desc">Pine Script стратегии + webhook алерты. Тысячи готовых индикаторов. Основа для торговых сигналов.</p>
+            <span class="tool-price">Essential $15/мес</span>
+          </div>
+          <div class="tool-card">
+            <h4>3Commas Signal Bot</h4>
+            <p class="tool-desc">Принимает webhook &rarr; исполняет сделку на бирже. Поддерживает Binance, OKX, Bybit, Gate.io.</p>
+            <span class="tool-price">$49/мес</span>
+          </div>
+          <div class="tool-card">
+            <h4>Cryptohopper</h4>
+            <p class="tool-desc">Marketplace готовых стратегий + социальный трейдинг (копирование). Проще в настройке, чем 3Commas.</p>
+            <span class="tool-price">$29-107/мес</span>
+          </div>
+          <div class="tool-card">
+            <h4>Santiment</h4>
+            <p class="tool-desc">On-chain + social данные. Social volume, whale transactions, dev activity. Аналитика для торговых решений.</p>
+            <span class="tool-price">PRO план</span>
+          </div>
+        </div>
+
+        <!-- ORCHESTRATION -->
+        <h3 style="font-size:18px;font-weight:800;margin:40px 0 16px;display:flex;align-items:center;gap:8px;"><span style="color:var(--teal-dark);">&#x25CF;</span> Оркестрация и AI-агенты</h3>
+        <div class="tools-grid">
+          <div class="tool-card recommended">
+            <span class="tool-badge">Рекомендуется</span>
+            <h4>n8n</h4>
+            <p class="tool-desc">Визуальный конструктор автоматизаций. No-code. 400+ интеграций. AI-агент ноды. Self-hosted = бесплатно. Для маркетологов.</p>
+            <span class="tool-price">Free (self-host) / Cloud &euro;24/мес</span>
+          </div>
+          <div class="tool-card">
+            <h4>Make.com</h4>
+            <p class="tool-desc">Аналог n8n, только облачный. Более интуитивный интерфейс для начинающих. 10K операций за $9/мес.</p>
+            <span class="tool-price">$9-299/мес</span>
+          </div>
+          <div class="tool-card">
+            <h4>CrewAI</h4>
+            <p class="tool-desc">Python-фреймворк для команд AI-агентов. Researcher + Writer + Publisher. Self-hosted бесплатно. Нужен разработчик.</p>
+            <span class="tool-price">Free (self-host) / Cloud $99+/мес</span>
+          </div>
+          <div class="tool-card">
+            <h4>Zapier</h4>
+            <p class="tool-desc">Самый известный. 7,000+ интеграций. Но дорогой при масштабировании: оплата за каждую задачу.</p>
+            <span class="tool-price">$19.99+/мес</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- ===== MODE 4: СТЕК И БЮДЖЕТ ===== -->
+  <!-- ============================================================ -->
+  <div id="mode-stack" class="mode-content">
+
+    <section>
+      <div class="container">
+        <div class="section-title anim-fade-up">
+          <div class="section-icon icon-teal">&#x1F4C8;</div>
+          <h2>Поэтапный план внедрения</h2>
+        </div>
+        <p class="section-subtitle anim-fade-up d1">От простого к сложному. Каждый этап самодостаточен.</p>
+
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot tl-1">1</div>
+            <div class="timeline-body">
+              <div class="timeline-label">Неделя 1 &mdash; Сейчас</div>
+              <h4>Базовый апгрейд</h4>
+              <p><strong>Claude Pro ($20/мес)</strong> вместо ChatGPT free. Качество контента x5. Лучшие промпты для крипто-тематики.</p>
+              <p><strong>LunarCrush Individual ($24/мес)</strong> &mdash; реальные крипто-данные вместо ручного мониторинга.</p>
+              <p style="color:var(--coral);font-weight:600;">Итого: $44/мес</p>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot tl-2">2</div>
+            <div class="timeline-body">
+              <div class="timeline-label">Месяц 1 &mdash; Первые автоматизации</div>
+              <h4>No-code автоматизации</h4>
+              <p><strong>n8n Cloud (&euro;24/мес)</strong> &mdash; первые автоматизации без кода. Контент-пайплайн, мониторинг.</p>
+              <p><strong>Instantly.ai Growth ($37/мес)</strong> &mdash; старт лидогенерации. 5,000 писем/мес.</p>
+              <p><strong>Claude API (~$30/мес)</strong> &mdash; замена Claude Pro при высоком объёме генерации.</p>
+              <p style="color:var(--coral);font-weight:600;">Итого: ~$135/мес</p>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot tl-3">3</div>
+            <div class="timeline-body">
+              <div class="timeline-label">Месяц 2-3 &mdash; Масштабирование</div>
+              <h4>Данные + обогащение</h4>
+              <p><strong>LunarCrush Builder ($240/мес)</strong> &mdash; API + MCP для Claude Code. Автоматические KOL-таблицы.</p>
+              <p><strong>Clay Starter ($149/мес)</strong> &mdash; обогащение лидов. Email, LinkedIn, размер команды.</p>
+              <p><strong>VPS для n8n ($20/мес)</strong> &mdash; переход на self-hosted для экономии.</p>
+              <p style="color:var(--coral);font-weight:600;">Итого: ~$476/мес</p>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot tl-4">4</div>
+            <div class="timeline-body">
+              <div class="timeline-label">Месяц 3-6 &mdash; Новые Revenue Streams</div>
+              <h4>Трейдинг-канал + агентство-уровень</h4>
+              <p><strong>3Commas Signal Bot ($49/мес)</strong> + <strong>TradingView ($15/мес)</strong> &mdash; торговые сигналы.</p>
+              <p><strong>Instantly Hypergrowth ($97/мес)</strong> &mdash; масштабирование outreach до 100K/мес.</p>
+              <p style="color:var(--coral);font-weight:600;">Итого: ~$672/мес (полный стек)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="container">
+        <div class="section-title anim-fade-up">
+          <div class="section-icon icon-gold">&#x1F4B0;</div>
+          <h2>Полный бюджет (агентство-уровень)</h2>
+        </div>
+        <p class="section-subtitle anim-fade-up d1">Максимальный стек. Окупается при 3+ клиентах по $1,000+/мес.</p>
+
+        <table class="pricing-table">
+          <thead>
+            <tr>
+              <th>Инструмент</th>
+              <th>Назначение</th>
+              <th>Цена/мес</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>VPS (RUVDS/Contabo)</strong></td>
+              <td>Хостинг n8n + сервисов</td>
+              <td>$20</td>
+            </tr>
+            <tr>
+              <td><strong>n8n (self-hosted)</strong></td>
+              <td>Оркестратор автоматизаций</td>
+              <td>Free</td>
+            </tr>
+            <tr>
+              <td><strong>Claude API</strong></td>
+              <td>Генерация контента</td>
+              <td>~$50</td>
+            </tr>
+            <tr>
+              <td><strong>LunarCrush Builder</strong></td>
+              <td>Крипто-данные + KOL + MCP</td>
+              <td>$240</td>
+            </tr>
+            <tr>
+              <td><strong>Clay Starter</strong></td>
+              <td>Обогащение лидов</td>
+              <td>$149</td>
+            </tr>
+            <tr>
+              <td><strong>Instantly Hypergrowth</strong></td>
+              <td>Email outreach 100K/мес</td>
+              <td>$97</td>
+            </tr>
+            <tr>
+              <td><strong>Apollo Starter</strong></td>
+              <td>Поиск B2B контактов</td>
+              <td>$49</td>
+            </tr>
+            <tr>
+              <td><strong>3Commas Signal Bot</strong></td>
+              <td>Торговые сигналы</td>
+              <td>$49</td>
+            </tr>
+            <tr>
+              <td><strong>Buffer Essentials</strong></td>
+              <td>Планирование публикаций (3 канала)</td>
+              <td>$18</td>
+            </tr>
+            <tr class="total">
+              <td colspan="2"><strong>Итого (полный стек)</strong></td>
+              <td><strong>~$672/мес</strong></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="insight-box" style="margin-top:24px;">
+          <span class="insight-icon">&#x1F4A1;</span>
+          <p><strong>ROI:</strong> При 3 клиентах по $1,000/мес = $3,000 выручки. Минус $672 на инструменты = $2,328 маржи. Окупаемость в первый месяц. Стартовый стек ($44/мес) можно запускать уже сегодня.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="container">
+        <div class="section-title anim-fade-up">
+          <div class="section-icon icon-coral">&#x1F3AF;</div>
+          <h2>Матрица приоритетов</h2>
+        </div>
+        <p class="section-subtitle anim-fade-up d1">Что внедрять первым</p>
+
+        <table class="pricing-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Инструмент</th>
+              <th>Эффект</th>
+              <th>Стоимость</th>
+              <th>Сложность</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1</strong></td>
+              <td>Claude Pro + промпты</td>
+              <td>x5 качество контента</td>
+              <td>$20/мес</td>
+              <td style="color:var(--teal-dark);font-weight:600;">Нулевая</td>
+            </tr>
+            <tr>
+              <td><strong>2</strong></td>
+              <td>LunarCrush Individual</td>
+              <td>Реальные крипто-данные</td>
+              <td>$24/мес</td>
+              <td style="color:var(--teal-dark);font-weight:600;">Низкая</td>
+            </tr>
+            <tr>
+              <td><strong>3</strong></td>
+              <td>n8n Cloud</td>
+              <td>Первые автоматизации</td>
+              <td>&euro;24/мес</td>
+              <td style="color:var(--gold);font-weight:600;">Средняя</td>
+            </tr>
+            <tr>
+              <td><strong>4</strong></td>
+              <td>Instantly Growth</td>
+              <td>Лидогенерация</td>
+              <td>$37/мес</td>
+              <td style="color:var(--teal-dark);font-weight:600;">Низкая</td>
+            </tr>
+            <tr>
+              <td><strong>5</strong></td>
+              <td>LunarCrush Builder + MCP</td>
+              <td>Claude видит данные</td>
+              <td>$240/мес</td>
+              <td style="color:var(--gold);font-weight:600;">Средняя</td>
+            </tr>
+            <tr>
+              <td><strong>6</strong></td>
+              <td>Clay Starter</td>
+              <td>Обогащение лидов</td>
+              <td>$149/мес</td>
+              <td style="color:var(--gold);font-weight:600;">Средняя</td>
+            </tr>
+            <tr>
+              <td><strong>7</strong></td>
+              <td>3Commas + TradingView</td>
+              <td>Новый Revenue stream</td>
+              <td>$64/мес</td>
+              <td style="color:var(--coral);font-weight:600;">Высокая</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-logo">Tim Zinin</div>
+      <div class="footer-tagline">AI Consultant &middot; Crypto Marketing Automation</div>
+      <div class="footer-links">
+        <a href="https://t.me/timzinin" target="_blank">&#x2708;&#xFE0F; Telegram</a>
+        <a href="https://timzinin.com" target="_blank">&#x1F310; timzinin.com</a>
+        <a href="https://linkedin.com/in/timzinin" target="_blank">&#x1F4BC; LinkedIn</a>
+      </div>
+      <div class="footer-divider"></div>
+      <div class="footer-copy">&copy; 2026 Tim Zinin. AI-powered research.</div>
+    </div>
+  </footer>
+
+  <script>
+    function switchMode(mode) {
+      // Hide all
+      document.querySelectorAll('.mode-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.mode-tab').forEach(el => el.classList.remove('active'));
+
+      // Show selected
+      document.getElementById('mode-' + mode).classList.add('active');
+
+      // Find and activate the correct tab
+      const tabs = document.querySelectorAll('.mode-tab');
+      const modeMap = {'before': 0, 'meeting': 1, 'tools': 2, 'stack': 3};
+      tabs[modeMap[mode]].classList.add('active');
+
+      // Scroll to top of content
+      window.scrollTo({top: document.querySelector('.mode-switcher').offsetTop, behavior: 'smooth'});
+    }
+  </script>
+
+</body>
+</html>
